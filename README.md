@@ -24,12 +24,15 @@ A fail-closed integrity gate around the hook:
 - **`src/integrity.rs`** (~525 LOC) — `compute_hash` / `store_hash` / `verify_hook` /
   `runtime_check`, a five-state machine
   (`Verified` · `Tampered` · `NoBaseline` · `NotInstalled` · `OrphanedHash`),
-  14 unit tests across every state and edge.
+  16 unit tests across every state and edge.
 - **Baseline** written on `rtk init` as a `sha256sum`-compatible `.rtk-hook.sha256`,
   set read-only (`0o444`) — a speed bump forcing an attacker to `chmod` first.
 - **Runtime gate** — operational commands (`git`, `cargo`, …) run `runtime_check` at
   startup; meta commands (`init`, `verify`, …) skip it. Tampered hash → stderr warning
-  and refusal to execute. Emergency `RTK_SKIP_INTEGRITY=1` override.
+  and refusal to execute. No environment override: the first revision had
+  `RTK_SKIP_INTEGRITY=1`, the project's security review asked to remove or gate it,
+  removal preferred, and the second revision removed it. A baseline is re-established
+  only by re-running the global init (`rtk init -g`).
 - **`rtk verify`** — manual check surfacing PASS/FAIL with both hashes.
 
 ## Honest limits (stated in the PR)
@@ -43,4 +46,4 @@ A fail-closed integrity gate around the hook:
 ## Links
 
 - Merged PR — https://github.com/rtk-ai/rtk/pull/119
-- Touched — `src/integrity.rs`, `src/init.rs`, `src/main.rs`, `Cargo.toml`
+- Touched — `src/integrity.rs`, `src/init.rs`, `src/main.rs`, `Cargo.toml`, `Cargo.lock`
